@@ -1,19 +1,22 @@
-# Minimalist Personal Website
+# ZhangZongWei — Personal Website
 
 基于 **Astro + Tailwind CSS + Markdown/MDX** 构建的白底极简个人网站与技术博客。
+
+- **线上地址**：https://zhangdazongwei.github.io/me/
+- **仓库地址**：https://github.com/ZhangDaZongWei/me
 
 ## 本地开发
 
 ```bash
-pnpm dev      # 启动本地开发服务器
+pnpm dev      # 启动本地开发服务器（http://localhost:4321/me/）
 pnpm build    # 类型检查并构建静态产物到 dist/
 pnpm preview  # 本地预览构建后的静态站点
 ```
 
-## 快速自定义
+## 快速维护
 
-1. **修改个人简介、社交链接与项目列表**  
-   编辑 [`src/config/site.ts`](./src/config/site.ts) 中的 `SITE` 对象（姓名、标语、简介、GitHub/X/Email 链接、项目清单及正式域名）。
+1. **修改个人简介、社交链接、城市插画与项目列表**  
+   编辑 [`src/config/site.ts`](./src/config/site.ts) 中的 `SITE` 对象。新增城市插画只需把图片放入 `public/images/places/` 并在 `places` 数组里追加一项。
 
 2. **发布新的技术文章**  
    在 `src/content/posts/` 目录下新建 `.md` 或 `.mdx` 文件，例如 `my-post.md`：
@@ -30,7 +33,5 @@ pnpm preview  # 本地预览构建后的静态站点
    正文内容...
    ```
 
-   设置 `draft: true` 可将文章保持为草稿，不会出现在构建产物中。
-
-3. **部署**  
-   构建产物为纯静态文件（`dist/`），可直接托管到 Vercel、Cloudflare Pages、Netlify 或 GitHub Pages。
+3. **自动部署**  
+   已配置 GitHub Actions（[`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml)），推送到 `main` 分支后自动构建并发布到 GitHub Pages。
