@@ -1,0 +1,157 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  estimateReadingMinutes,
+  formatDate,
+  getPublishedPosts,
+  type PostEntry,
+} from '@/utils/posts';
+import { withBase } from '@/utils/url';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: posts[index + 1] ?? null,
+      nextPost: posts[index - 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  post: PostEntry;
+  prevPost: PostEntry | null;
+  nextPost: PostEntry | null;
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content } = await render(post);
+const readingMinutes = estimateReadingMinutes(post.body);
+---
+
+<BaseLayout title={post.data.title} description={post.data.description} article={true}>
+  <article class="animate-enter">
+    <div class="mb-8">
+      <a
+        href={withBase('/posts')}
+        class="inline-flex items-center gap-1 text-[13px] text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text)]"
+      >
+        <span aria-hidden="true">←</span>
+        <span>文章列表</span>
+      </a>
+    </div>
+
+    <header class="mb-10">
+      <h1 class="text-[22px] font-semibold leading-[1.35] tracking-[-0.025em] text-[var(--text)] sm:text-[25px]">
+        {post.data.title}
+      </h1>
+
+      <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[var(--text-muted)]">
+        <time datetime={post.data.pubDate.toISOString()} class="font-mono tabular-nums">
+          {formatDate(post.data.pubDate)}
+        </time>
+        <span aria-hidden="true" class="text-[var(--text-faint)]">·</span>
+        <span>约 {readingMinutes} 分钟阅读</span>
+        {
+          post.data.updatedDate && (
+            <>
+              <span aria-hidden="true" class="text-[var(--text-faint)]">·</span>
+              <span>更新于 {formatDate(post.data.updatedDate)}</span>
+            </>
+          )
+        }
+      </div>
+
+      {
+        post.data.tags.length > 0 && (
+          <div class="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px]">
+            {post.data.tags.map((tag) => (
+              <a
+                href={withBase(`/posts?tag=${encodeURIComponent(tag)}`)}
+                class="text-[var(--text-faint)] transition-colors duration-150 hover:text-[var(--text)]"
+              >
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    <div class="prose-editorial">
+      <Content />
+    </div>
+
+    {
+      (prevPost || nextPost) && (
+        <nav
+          aria-label="相邻文章"
+          class="mt-16 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-6 sm:grid-cols-2"
+        >
+          <div>
+            {prevPost && (
+              <a href={withBase(`/posts/${prevPost.id}`)} class="group block">
+                <span class="block text-[12px] text-[var(--text-faint)]">← 上一篇</span>
+                <span class="mt-1 block text-[14px] text-[var(--text-secondary)] transition-colors duration-150 group-hover:text-[var(--text)]">
+                  {prevPost.data.title}
+                </span>
+              </a>
+            )}
+          </div>
+          <div class="sm:text-right">
+            {nextPost && (
+              <a href={withBase(`/posts/${nextPost.id}`)} class="group block">
+                <span class="block text-[12px] text-[var(--text-faint)]">下一篇 →</span>
+                <span class="mt-1 block text-[14px] text-[var(--text-secondary)] transition-colors duration-150 group-hover:text-[var(--text)]">
+                  {nextPost.data.title}
+                </span>
+              </a>
+            )}
+          </div>
+        </nav>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const blocks = document.querySelectorAll('.prose-editorial pre.astro-code');
+    blocks.forEach((pre) => {
+      if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-block-wrapper';
+      pre.parentNode?.insertBefore(wrapper, pre);
+      wrapper.appendChild(pre);
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'copy-code-btn';
+      button.textContent = '复制';
+      button.setAttribute('aria-label', '复制代码');
+
+      let timer;
+      button.addEventListener('click', async () => {
+        const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+        try {
+          await navigator.clipboard.writeText(code);
+          button.textContent = '已复制';
+          button.dataset.copied = 'true';
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            button.textContent = '复制';
+            delete button.dataset.copied;
+          }, 1600);
+        } catch {
+          button.textContent = '复制失败';
+        }
+      });
+
+      wrapper.appendChild(button);
+    });
+  })();
+</script>

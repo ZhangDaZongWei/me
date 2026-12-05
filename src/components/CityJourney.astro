@@ -1,0 +1,155 @@
+---
+import type { PlaceItem } from '@/config/site';
+import { withBase } from '@/utils/url';
+
+interface Props {
+  places: readonly PlaceItem[];
+  instanceId?: string;
+}
+
+const { places, instanceId = 'city-journey' } = Astro.props;
+---
+
+<div class="city-journey flex flex-col select-none lg:h-full" data-city-journey={instanceId}>
+  <!-- Single Framed Artwork Canvas -->
+  <div
+    class="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-[var(--surface)] ring-1 ring-black/[0.06] lg:aspect-auto lg:min-h-0 lg:flex-1 dark:ring-white/[0.08]"
+  >
+    {
+      places.map((place, index) => (
+        <img
+          src={withBase(place.src)}
+          alt={place.alt}
+          data-place-image={place.id}
+          loading={index === 0 ? 'eager' : 'lazy'}
+          decoding="async"
+          class:list={[
+            'absolute inset-0 h-full w-full object-cover object-center transition-all duration-300 ease-out dark:brightness-[0.88] dark:contrast-[1.04]',
+            index === 0 ? 'opacity-100 scale-100' : 'pointer-events-none opacity-0 scale-[1.015]',
+          ]}
+        />
+      ))
+    }
+  </div>
+
+  <!-- Minimalist Route Switcher -->
+  {
+    places.length > 1 && (
+      <div class="mt-3.5 shrink-0 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div
+          role="tablist"
+          aria-label="城市路线切换"
+          class="relative mx-auto flex min-w-full items-start justify-between gap-6 px-3"
+          style={places.length > 5 ? `min-width: ${places.length * 72}px;` : undefined}
+        >
+          <!-- Dashed Route Line Connecting Nodes -->
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute top-[5px] right-7 left-7 border-t border-dashed border-[var(--border-strong)]"
+          />
+
+          {places.map((place, index) => (
+            <button
+              type="button"
+              role="tab"
+              data-place-tab={place.id}
+              aria-selected={index === 0 ? 'true' : 'false'}
+              tabindex={index === 0 ? 0 : -1}
+              class="group relative z-10 flex cursor-pointer flex-col items-center gap-2 focus-visible:outline-none"
+            >
+              <span
+                data-place-dot
+                class:list={[
+                  'block h-[11px] w-[11px] rounded-full border transition-all duration-200',
+                  index === 0
+                    ? 'scale-100 border-[var(--text)] bg-[var(--text)] ring-4 ring-[var(--bg)]'
+                    : 'border-[var(--text-faint)] bg-[var(--bg)] ring-4 ring-[var(--bg)] group-hover:border-[var(--text)]',
+                ]}
+              />
+              <span
+                data-place-label
+                class:list={[
+                  'whitespace-nowrap text-[12.5px] tracking-[0.02em] transition-colors duration-150',
+                  index === 0
+                    ? 'font-medium text-[var(--text)]'
+                    : 'text-[var(--text-muted)] group-hover:text-[var(--text)]',
+                ]}
+              >
+                {place.name}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<script is:inline>
+  (() => {
+    const roots = document.querySelectorAll('[data-city-journey]');
+    roots.forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      const tabs = Array.from(root.querySelectorAll('[data-place-tab]'));
+      const images = Array.from(root.querySelectorAll('[data-place-image]'));
+      if (!tabs.length || !images.length) return;
+
+      const activate = (targetId, shouldFocus = false) => {
+        tabs.forEach((tab) => {
+          const active = tab.getAttribute('data-place-tab') === targetId;
+          tab.setAttribute('aria-selected', String(active));
+          tab.setAttribute('tabindex', active ? '0' : '-1');
+
+          const dot = tab.querySelector('[data-place-dot]');
+          const label = tab.querySelector('[data-place-label]');
+
+          if (dot) {
+            dot.classList.toggle('border-[var(--text)]', active);
+            dot.classList.toggle('bg-[var(--text)]', active);
+            dot.classList.toggle('border-[var(--text-faint)]', !active);
+            dot.classList.toggle('bg-[var(--bg)]', !active);
+          }
+
+          if (label) {
+            label.classList.toggle('font-medium', active);
+            label.classList.toggle('text-[var(--text)]', active);
+            label.classList.toggle('text-[var(--text-muted)]', !active);
+          }
+
+          if (active && shouldFocus) {
+            tab.focus();
+          }
+        });
+
+        images.forEach((img) => {
+          const active = img.getAttribute('data-place-image') === targetId;
+          img.classList.toggle('opacity-100', active);
+          img.classList.toggle('scale-100', active);
+          img.classList.toggle('opacity-0', !active);
+          img.classList.toggle('scale-[1.015]', !active);
+          img.classList.toggle('pointer-events-none', !active);
+        });
+      };
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener('click', () => {
+          const id = tab.getAttribute('data-place-tab');
+          if (id) activate(id);
+        });
+
+        tab.addEventListener('keydown', (event) => {
+          if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+          event.preventDefault();
+          const nextIdx =
+            event.key === 'ArrowRight'
+              ? (idx + 1) % tabs.length
+              : (idx - 1 + tabs.length) % tabs.length;
+          const nextId = tabs[nextIdx]?.getAttribute('data-place-tab');
+          if (nextId) activate(nextId, true);
+        });
+      });
+    });
+  })();
+</script>

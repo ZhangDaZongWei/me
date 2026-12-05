@@ -1,0 +1,88 @@
+---
+import '@/styles/global.css';
+import { SITE } from '@/config/site';
+import { withBase } from '@/utils/url';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  article?: boolean;
+  /** 首页双栏画廊布局模式下，由页面自身控制 Header/Footer 位置以让右侧插画顶格对齐 */
+  customShell?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  article = false,
+  customShell = false,
+} = Astro.props;
+
+const pageTitle = title ? `${title} — ${SITE.title}` : SITE.title;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? SITE.url);
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="canonical" href={canonicalURL} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={SITE.title}
+      href={new URL(withBase('/rss.xml'), Astro.site ?? SITE.url)}
+    />
+
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <!-- Optional crisp Latin + Mono webfonts with graceful local fallback -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Default to pure white light mode unless user explicitly chose dark -->
+    <script is:inline>
+      (() => {
+        try {
+          if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch {
+          // ignore storage errors
+        }
+      })();
+    </script>
+  </head>
+
+  <body>
+    {
+      customShell ? (
+        <slot />
+      ) : (
+        <div class="mx-auto flex min-h-dvh max-w-[640px] flex-col px-6 pt-12 pb-16 sm:pt-16 sm:pb-24">
+          <Header />
+          <main class="flex-1">
+            <slot />
+          </main>
+          <Footer />
+        </div>
+      )
+    }
+  </body>
+</html>

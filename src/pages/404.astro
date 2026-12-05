@@ -1,0 +1,19 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { withBase } from '@/utils/url';
+---
+
+<BaseLayout title="404">
+  <div class="animate-enter py-12">
+    <p class="font-mono text-[13px] text-[var(--text-faint)]">404</p>
+    <h1 class="mt-2 text-[20px] font-medium tracking-[-0.02em] text-[var(--text)]">
+      页面不存在
+    </h1>
+    <p class="mt-3 text-[14.5px] leading-relaxed text-[var(--text-muted)]">
+      你访问的地址可能已经被移动或删除。
+    </p>
+    <p class="mt-6 text-[14px]">
+      <a href={withBase('/')} class="link-editorial">返回首页 →</a>
+    </p>
+  </div>
+</BaseLayout>

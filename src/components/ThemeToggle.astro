@@ -1,0 +1,71 @@
+---
+---
+
+<button
+  id="theme-toggle"
+  type="button"
+  aria-label="切换浅色或深色主题"
+  title="切换浅色 / 深色主题"
+  class="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--surface-hover)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]"
+>
+  <!-- Moon icon (shown in light mode -> click to switch to dark) -->
+  <svg
+    class="block h-[15px] w-[15px] dark:hidden"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+  </svg>
+  <!-- Sun icon (shown in dark mode -> click to switch to light) -->
+  <svg
+    class="hidden h-[15px] w-[15px] dark:block"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2"></path>
+    <path d="M12 20v2"></path>
+    <path d="m4.93 4.93 1.41 1.41"></path>
+    <path d="m17.66 17.66 1.41 1.41"></path>
+    <path d="M2 12h2"></path>
+    <path d="M20 12h2"></path>
+    <path d="m6.34 17.66-1.41 1.41"></path>
+    <path d="m19.07 4.93-1.41 1.41"></path>
+  </svg>
+</button>
+
+<script is:inline>
+  (() => {
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+
+    const syncAria = () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      btn.setAttribute('aria-pressed', String(isDark));
+    };
+
+    syncAria();
+
+    btn.addEventListener('click', () => {
+      const root = document.documentElement;
+      const nextDark = !root.classList.contains('dark');
+      root.classList.toggle('dark', nextDark);
+      try {
+        localStorage.setItem('theme', nextDark ? 'dark' : 'light');
+      } catch {
+        // ignore storage errors in private mode
+      }
+      syncAria();
+    });
+  })();
+</script>

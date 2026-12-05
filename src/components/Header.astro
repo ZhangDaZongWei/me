@@ -1,0 +1,42 @@
+---
+import { SITE } from '@/config/site';
+import { withBase } from '@/utils/url';
+import ThemeToggle from '@/components/ThemeToggle.astro';
+
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+function isActive(href: string): boolean {
+  const target = withBase(href).replace(/\/$/, '') || '/';
+  if (href === '/') return pathname === target;
+  return pathname === target || pathname.startsWith(`${target}/`);
+}
+---
+
+<header class="mb-14 flex items-center justify-between sm:mb-16">
+  <a
+    href={withBase('/')}
+    class="text-[15px] font-medium tracking-[-0.015em] text-[var(--text)] transition-opacity duration-150 hover:opacity-75"
+  >
+    {SITE.name}
+  </a>
+
+  <nav aria-label="主导航" class="flex items-center gap-5">
+    {
+      SITE.nav.map((item) => (
+        <a
+          href={withBase(item.href)}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+          class:list={[
+            'text-[14px] transition-colors duration-150',
+            isActive(item.href)
+              ? 'font-medium text-[var(--text)]'
+              : 'text-[var(--text-muted)] hover:text-[var(--text)]',
+          ]}
+        >
+          {item.label}
+        </a>
+      ))
+    }
+    <ThemeToggle />
+  </nav>
+</header>

@@ -1,0 +1,57 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/config/site';
+---
+
+<BaseLayout title="项目" description="个人开源工具、实验性作品与长期维护的项目。">
+  <div class="animate-enter">
+    <header class="mb-10">
+      <h1 class="text-[20px] font-medium tracking-[-0.02em] text-[var(--text)]">
+        项目
+      </h1>
+      <p class="mt-2 text-[14.5px] text-[var(--text-muted)]">
+        一些自己写的小工具、开源库与实验性作品，尽量保持小巧与克制。
+      </p>
+    </header>
+
+    {
+      SITE.projects.length > 0 ? (
+        <ul class="hover-dim-list divide-y divide-[var(--border)] border-t border-[var(--border)]">
+          {SITE.projects.map((project) => (
+            <li>
+              <a
+                href={project.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group block py-4"
+              >
+                <div class="flex items-baseline justify-between gap-4">
+                  <div class="flex items-baseline gap-2">
+                    <span class="link-editorial text-[15px] font-medium">
+                      {project.name}
+                    </span>
+                    <span
+                      class="text-[11px] text-[var(--text-faint)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    >
+                      ↗
+                    </span>
+                  </div>
+                  <div class="flex shrink-0 items-center gap-2.5 font-mono text-[12px] text-[var(--text-faint)]">
+                    {project.tag && <span>{project.tag}</span>}
+                    <span class="tabular-nums">{project.year}</span>
+                  </div>
+                </div>
+                <p class="mt-1.5 text-[14px] leading-[1.7] text-[var(--text-muted)]">
+                  {project.description}
+                </p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="text-[14.5px] text-[var(--text-faint)]">暂时还没有公开项目。</p>
+      )
+    }
+  </div>
+</BaseLayout>

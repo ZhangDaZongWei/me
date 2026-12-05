@@ -1,0 +1,191 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import CityJourney from '@/components/CityJourney.astro';
+import { SITE } from '@/config/site';
+import { formatDate, getPublishedPosts } from '@/utils/posts';
+import { withBase } from '@/utils/url';
+
+const allPosts = await getPublishedPosts();
+const recentPosts = allPosts.slice(0, SITE.homePostLimit);
+---
+
+<BaseLayout customShell={true}>
+  <div class="min-h-dvh w-full">
+    <div
+      class="grid min-h-dvh grid-cols-1 lg:grid-cols-[minmax(0,1fr)_clamp(380px,36vw,600px)]"
+    >
+      <!-- Left Column (Primary Content) -->
+      <div class="flex min-w-0 flex-col px-6 pt-10 pb-16 sm:px-10 sm:pt-12 lg:px-14 lg:pt-14 lg:pb-20 xl:px-20">
+        <div class="mx-auto flex w-full max-w-[740px] flex-1 flex-col">
+          <Header />
+
+          <main class="animate-enter flex-1 space-y-16">
+          <!-- Bio / Intro -->
+          <section aria-label="个人简介">
+            <h1 class="sr-only">{SITE.name}</h1>
+
+            <div class="space-y-4 text-[15px] leading-[1.8] text-[var(--text-secondary)]">
+              {SITE.bio.map((paragraph) => <p>{paragraph}</p>)}
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px]">
+              {
+                SITE.links.map((link) => (
+                  <a
+                    href={withBase(link.href)}
+                    target={link.external ? '_blank' : undefined}
+                    rel={link.external ? 'noopener noreferrer' : undefined}
+                    class="link-editorial inline-flex items-center gap-0.5"
+                  >
+                    <span>{link.label}</span>
+                    {link.external && (
+                      <span class="text-[11px] text-[var(--text-faint)] no-underline" aria-hidden="true">
+                        ↗
+                      </span>
+                    )}
+                  </a>
+                ))
+              }
+            </div>
+          </section>
+
+          <!-- Mobile / Tablet City Journey -->
+          <section aria-label="城市足迹插画" class="mx-auto max-w-[360px] lg:hidden">
+            <CityJourney places={SITE.places} instanceId="city-journey-mobile" />
+          </section>
+
+          <!-- Selected / Recent Writing -->
+          <section aria-labelledby="writing-heading">
+            <div class="mb-5 flex items-baseline justify-between">
+              <h2
+                id="writing-heading"
+                class="text-[13px] font-medium tracking-[0.01em] text-[var(--text-muted)]"
+              >
+                文章
+              </h2>
+              {
+                allPosts.length > 0 && (
+                  <a
+                    href={withBase('/posts')}
+                    class="text-[13px] text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text)]"
+                  >
+                    全部 {allPosts.length} 篇 →
+                  </a>
+                )
+              }
+            </div>
+
+            {
+              recentPosts.length > 0 ? (
+                <ul class="hover-dim-list divide-y divide-[var(--border)]">
+                  {recentPosts.map((post) => (
+                    <li>
+                      <a
+                        href={withBase(`/posts/${post.id}`)}
+                        class="group flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+                      >
+                        <span class="text-[15px] text-[var(--text)] transition-colors duration-150 group-hover:text-[var(--text)]">
+                          {post.data.title}
+                        </span>
+                        <time
+                          datetime={post.data.pubDate.toISOString()}
+                          class="shrink-0 font-mono text-[12.5px] tabular-nums text-[var(--text-faint)]"
+                        >
+                          {formatDate(post.data.pubDate)}
+                        </time>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="text-[14px] text-[var(--text-faint)]">暂无文章。</p>
+              )
+            }
+          </section>
+
+          <!-- Projects -->
+          <section aria-labelledby="projects-heading">
+            <div class="mb-5 flex items-baseline justify-between">
+              <h2
+                id="projects-heading"
+                class="text-[13px] font-medium tracking-[0.01em] text-[var(--text-muted)]"
+              >
+                项目
+              </h2>
+              {
+                SITE.projects.length > 0 && (
+                  <a
+                    href={withBase('/projects')}
+                    class="text-[13px] text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text)]"
+                  >
+                    查看全部 →
+                  </a>
+                )
+              }
+            </div>
+
+            {
+              SITE.projects.length > 0 ? (
+                <ul class="hover-dim-list grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
+                  {SITE.projects.map((project) => (
+                    <li>
+                      <a
+                        href={project.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="group block"
+                      >
+                        <div class="flex items-baseline gap-1.5">
+                          <span class="link-editorial text-[15px] font-medium">
+                            {project.name}
+                          </span>
+                          <span
+                            class="text-[11px] text-[var(--text-faint)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                            aria-hidden="true"
+                          >
+                            ↗
+                          </span>
+                        </div>
+                        <p class="mt-1.5 text-[13.5px] leading-[1.65] text-[var(--text-muted)]">
+                          {project.description}
+                        </p>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="text-[14px] text-[var(--text-faint)]">暂无项目。</p>
+              )
+            }
+          </section>
+
+          <!-- Now -->
+          <section aria-labelledby="now-heading">
+            <h2
+              id="now-heading"
+              class="mb-3 text-[13px] font-medium tracking-[0.01em] text-[var(--text-muted)]"
+            >
+              近期
+            </h2>
+            <p class="text-[14.5px] leading-[1.8] text-[var(--text-secondary)]">
+              {SITE.now}
+            </p>
+          </section>
+          </main>
+
+          <Footer />
+        </div>
+      </div>
+
+      <!-- Right Column (Secondary Full-Height Sticky Gallery Panel) -->
+      <aside
+        aria-label="城市足迹插画"
+        class="hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:py-6 lg:pr-6 lg:pl-2"
+      >
+        <CityJourney places={SITE.places} instanceId="city-journey-desktop" />
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
