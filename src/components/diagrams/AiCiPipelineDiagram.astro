@@ -1,0 +1,504 @@
+---
+---
+
+<figure class="pipeline-diagram my-8" aria-label="AI 协同研发 7 步测试与 CI 全流程总览图">
+  <svg
+    viewBox="0 0 640 868"
+    width="100%"
+    role="img"
+    aria-labelledby="pipeline-diagram-title pipeline-diagram-desc"
+    class="block h-auto w-full select-none"
+  >
+    <title id="pipeline-diagram-title">AI 协同研发与 CI 全流程基准（7 个阶段）</title>
+    <desc id="pipeline-diagram-desc">
+      展示从本地 AI 自循环、git commit 钩子拦截、git push 不触发 CI，到云端 PR/MR 全量离线验证与旁路只读 AI Review、main 主干保护、Tag 双模式发版及夜间 Cron 巡检的完整 7 步流程。
+    </desc>
+
+    <defs>
+      <marker
+        id="arrow-solid"
+        viewBox="0 0 10 10"
+        refX="8.5"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto-start-reverse"
+      >
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" class="fill-[var(--text-faint)]" />
+      </marker>
+      <marker
+        id="arrow-dashed"
+        viewBox="0 0 10 10"
+        refX="8.5"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto-start-reverse"
+      >
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" class="fill-[var(--text-faint)]" />
+      </marker>
+    </defs>
+
+    <!-- ===================================================== -->
+    <!-- ZONE 1: LOCAL LOOP                                    -->
+    <!-- ===================================================== -->
+    <rect
+      x="12"
+      y="12"
+      width="616"
+      height="236"
+      rx="14"
+      class="fill-[var(--surface)] stroke-[var(--border-strong)]"
+      stroke-width="1"
+      stroke-dasharray="4 4"
+    />
+    <text
+      x="28"
+      y="35"
+      font-size="10.5"
+      font-weight="600"
+      letter-spacing="0.06em"
+      class="fill-[var(--text-muted)]"
+    >
+      LOCAL · 本地高频闭环（秒级反馈）
+    </text>
+
+    <!-- Card 01 -->
+    <rect
+      x="26"
+      y="48"
+      width="274"
+      height="82"
+      rx="10"
+      class="fill-[var(--bg)] stroke-[var(--border-strong)]"
+      stroke-width="1"
+    />
+    <rect x="38" y="60" width="24" height="18" rx="5" class="fill-[#eef2ff] dark:fill-[#1e293b]" />
+    <text
+      x="50"
+      y="73"
+      text-anchor="middle"
+      font-size="10.5"
+      font-weight="600"
+      class="fill-[#3730a3] dark:fill-[#93c5fd]"
+    >
+      01
+    </text>
+    <text x="70" y="73" font-size="13" font-weight="600" class="fill-[var(--text)]">
+      AI 本地自循环
+    </text>
+    <text x="38" y="96" font-size="11.5" class="fill-[var(--text-secondary)]">
+      全量 Lint + Format + Typecheck
+    </text>
+    <text x="38" y="114" font-size="11.5" class="fill-[var(--text-muted)]">
+      只单跑改动/新增测试文件，快速转绿
+    </text>
+
+    <!-- Arrow 01 -> 02 -->
+    <line
+      x1="300"
+      y1="89"
+      x2="336"
+      y2="89"
+      class="stroke-[var(--text-faint)]"
+      stroke-width="1.25"
+      marker-end="url(#arrow-solid)"
+    />
+
+    <!-- Card 02 -->
+    <rect
+      x="340"
+      y="48"
+      width="274"
+      height="82"
+      rx="10"
+      class="fill-[var(--bg)] stroke-[var(--border-strong)]"
+      stroke-width="1"
+    />
+    <rect x="352" y="60" width="24" height="18" rx="5" class="fill-[#eef2ff] dark:fill-[#1e293b]" />
+    <text
+      x="364"
+      y="73"
+      text-anchor="middle"
+      font-size="10.5"
+      font-weight="600"
+      class="fill-[#3730a3] dark:fill-[#93c5fd]"
+    >
+      02
+    </text>
+    <text x="384" y="73" font-size="13" font-weight="600" class="fill-[var(--text)]">
+      本地提交 git commit
+    </text>
+    <text x="352" y="96" font-size="11.5" class="fill-[var(--text-secondary)]">
+      Git Hook 强跑全量静态检查 + 全量单测
+    </text>
+    <text x="352" y="114" font-size="11.5" class="fill-[var(--text-muted)]">
+      任一失败阻断提交 · 严禁 --no-verify
+    </text>
+
+    <!-- Arrow 02 -> 03 -->
+    <line
+      x1="477"
+      y1="130"
+      x2="477"
+      y2="152"
+      class="stroke-[var(--text-faint)]"
+      stroke-width="1.25"
+      marker-end="url(#arrow-solid)"
+    />
+
+    <!-- Card 03 -->
+    <rect
+      x="26"
+      y="156"
+      width="588"
+      height="76"
+      rx="10"
+      class="fill-[var(--bg)] stroke-[var(--border-strong)]"
+      stroke-width="1"
+    />
+    <rect x="38" y="169" width="24" height="18" rx="5" class="fill-[#eef2ff] dark:fill-[#1e293b]" />
+    <text
+      x="50"
+      y="182"
+      text-anchor="middle"
+      font-size="10.5"
+      font-weight="600"
+      class="fill-[#3730a3] dark:fill-[#93c5fd]"
+    >
+      03
+    </text>
+    <text x="70" y="182" font-size="13" font-weight="600" class="fill-[var(--text)]">
+      推送功能分支 git push
+    </text>
+    <rect x="498" y="168" width="104" height="20" rx="10" class="fill-[var(--surface-hover)]" />
+    <text
+      x="550"
+      y="181.5"
+      text-anchor="middle"
+      font-size="10.5"
+      font-weight="500"
+      class="fill-[var(--text-muted)]"
+    >
+      不触发云端 CI
+    </text>
+    <text x="38" y="210" font-size="11.5" class="fill-[var(--text-muted)]">
+      节省云端算力，避免中途频繁提交空跑流水线；所有云端重型验证收敛至 PR / MR 阶段
+    </text>
+
+    <!-- Connector Zone 1 -> Zone 2 -->
+    <line
+      x1="280"
+      y1="232"
+      x2="280"
+      y2="300"
+      class="stroke-[var(--text-faint)]"
+      stroke-width="1.25"
+      marker-end="url(#arrow-solid)"
+    />
+
+    <!-- ===================================================== -->
+    <!-- ZONE 2: CLOUD CI GATE                                 -->
+    <!-- ===================================================== -->
+    <rect
+      x="12"
+      y="268"
+      width="616"
+      height="294"
+      rx="14"
+      class="fill-[var(--surface)] stroke-[var(--border-strong)]"
+      stroke-width="1"
+      stroke-dasharray="4 4"
+    />
+    <text
+      x="28"
+      y="291"
+      font-size="10.5"
+      font-weight="600"
+      letter-spacing="0.06em"
+      class="fill-[var(--text-muted)]"
+    >
+      CLOUD CI · 云端门禁与主干保护
+    </text>
+
+    <!-- Card 04 (Main PR / MR Gate) -->
+    <rect
+      x="26"
+      y="302"
+      width="370"
+      height="122"
+      rx="10"
+      class="fill-[var(--bg)] stroke-[var(--border-strong)]"
+      stroke-width="1"
+    />
+    <rect x="38" y="314" width="24" height="18" rx="5" class="fill-[#ecfdf5] dark:fill-[#064e3b]" />
+    <text
+      x="50"
+      y="327"
+      text-anchor="middle"
+      font-size="10.5"
+      font-weight="600"
+      class="fill-[#047857] dark:fill-[#6ee7b7]"
+    >
+      04
+    </text>
+    <text x="70" y="327" font-size="13" font-weight="600" class="fill-[var(--text)]">
+      提 PR / MR（新建 &amp; 追加提交）
+    </text>
+
+    <!-- Mini pills inside Card 04 -->
+    <rect x="38" y="340" width="94" height="19" rx="9.5" class="fill-[var(--surface-hover)]" />
+    <text x="85" y="353" text-anchor="middle" font-size="10.5" class="fill-[var(--text-secondary)]">
+      并发取消旧跑
+    </text>
+    <rect x="140" y="340" width="116" height="19" rx="9.5" class="fill-[var(--surface-hover)]" />
+    <text x="198" y="353" text-anchor="middle" font-size="10.5" class="fill-[var(--text-secondary)]">
+      与 main 虚拟合并
+    </text>
+
+    <text x="38" y="382" font-size="11.5" class="fill-[var(--text-secondary)]">
+      1. clean install → 全量静态检查 + build
+    </text>
+    <text x="38" y="402" font-size="11.5" class="fill-[var(--text-secondary)]">
+      2. 全量单测 + 全离线集成 + 全离线 E2E（并行）
+    </text>
+
+    <!-- Dashed Arrow 04 -> AI Review -->
+    <line
+      x1="396"
+      y1="363"
+      x2="420"
+      y2="363"
+      class="stroke-[var(--text-faint)]"
+      stroke-width="1.25"
+      stroke-dasharray="3 3"
+      marker-end="url(#arrow-dashed)"
+    />
+
+    <!-- Card 04b (Parallel AI Review) -->
+    <rect
+      x="424"
+      y="302"
+      width="190"
+      height="122"
+      rx="10"
+      class="fill-[var(--bg)] stroke-[var(--border-strong)]"
+      stroke-width="1"
+      stroke-dasharray="4 3"
+    />
+    <rect x="436" y="314" width="144" height="19" rx="9.5" class="fill-[#fef3c7] dark:fill-[#451a03]" />
+    <text
+      x="508"
+      y="327"
+      text-anchor="middle"
+      font-size="10"
+      font-weight="500"
+      class="fill-[#92400e] dark:fill-[#fcd34d]"
+    >
+      并行旁路 · 仅创建跑 1 次
+    </text>
+    <text x="436" y="352" font-size="12.5" font-weight="600" class="fill-[var(--text)]">
+      CI 自动 AI Review
+    </text>
+    <text x="436" y="373" font-size="11" class="fill-[var(--text-secondary)]">
+      查逻辑缺陷 / 漏测边界
+    </text>
+    <text x="436" y="391" font-size="11" class="fill-[var(--text-secondary)]">
+      过度 Mock 与安全风险
+    </text>
+    <text x="436" y="410" font-size="10.5" class="fill-[var(--text-muted)]">
+      只发建议，不硬阻断合并
+    </text>
+
+    <!-- Arrow 04 -> 05 -->
+    <line
+      x1="212"
+      y1="424"
+      x2="212"
+      y2="447"
+      class="stroke-[var(--text-faint)]"
+      stroke-width="1.25"
+      marker-end="url(#arrow-solid)"
+    />
+
+    <!-- Card 05 -->
+    <rect
+      x="26"
+      y="452"
+      width="588"
+      height="94"
+      rx="10"
+      class="fill-[var(--bg)] stroke-[var(--border-strong)]"
+      stroke-width="1"
+    />
+    <rect x="38" y="464" width="24" height="18" rx="5" class="fill-[#ecfdf5] dark:fill-[#064e3b]" />
+    <text
+      x="50"
+      y="477"
+      text-anchor="middle"
+      font-size="10.5"
+      font-weight="600"
+      class="fill-[#047857] dark:fill-[#6ee7b7]"
+    >
+      05
+    </text>
+    <text x="70" y="477" font-size="13" font-weight="600" class="fill-[var(--text)]">
+      合并进 main（push main）
+    </text>
+    <rect x="404" y="463" width="90" height="20" rx="10" class="fill-[var(--surface-hover)]" />
+    <text x="449" y="476.5" text-anchor="middle" font-size="10.5" class="fill-[var(--text-secondary)]">
+      关闭并发取消
+    </text>
+    <rect x="502" y="463" width="100" height="20" rx="10" class="fill-[var(--surface-hover)]" />
+    <text x="552" y="476.5" text-anchor="middle" font-size="10.5" class="fill-[var(--text-secondary)]">
+      受保护环境密钥
+    </text>
+
+    <text x="38" y="505" font-size="11.5" class="fill-[var(--text-secondary)]">
+      主干重跑与 PR 一致的全量构建与测试（不重跑 AI Review）
+    </text>
+    <text x="38" y="525" font-size="11.5" class="fill-[var(--text-muted)]">
+      全绿后触发预发/测试环境部署或打包；PR 阶段零发布凭证权限
+    </text>
+
+    <!-- Connector Zone 2 -> Zone 3 -->
+    <line
+      x1="320"
+      y1="546"
+      x2="320"
+      y2="611"
+      class="stroke-[var(--text-faint)]"
+      stroke-width="1.25"
+      marker-end="url(#arrow-solid)"
+    />
+
+    <!-- ===================================================== -->
+    <!-- ZONE 3: RELEASE & NIGHTLY CRON                        -->
+    <!-- ===================================================== -->
+    <rect
+      x="12"
+      y="582"
+      width="616"
+      height="274"
+      rx="14"
+      class="fill-[var(--surface)] stroke-[var(--border-strong)]"
+      stroke-width="1"
+      stroke-dasharray="4 4"
+    />
+    <text
+      x="28"
+      y="605"
+      font-size="10.5"
+      font-weight="600"
+      letter-spacing="0.06em"
+      class="fill-[var(--text-muted)]"
+    >
+      RELEASE &amp; CRON · 正式发版与夜间巡检
+    </text>
+
+    <!-- Card 06 -->
+    <rect
+      x="26"
+      y="616"
+      width="588"
+      height="120"
+      rx="10"
+      class="fill-[var(--bg)] stroke-[var(--border-strong)]"
+      stroke-width="1"
+    />
+    <rect x="38" y="628" width="24" height="18" rx="5" class="fill-[#fef3c7] dark:fill-[#451a03]" />
+    <text
+      x="50"
+      y="641"
+      text-anchor="middle"
+      font-size="10.5"
+      font-weight="600"
+      class="fill-[#92400e] dark:fill-[#fcd34d]"
+    >
+      06
+    </text>
+    <text x="70" y="641" font-size="13" font-weight="600" class="fill-[var(--text)]">
+      打 Tag / 正式发版（按项目二选一）
+    </text>
+    <rect x="444" y="627" width="158" height="20" rx="10" class="fill-[var(--surface-hover)]" />
+    <text x="523" y="640.5" text-anchor="middle" font-size="10.5" class="fill-[var(--text-secondary)]">
+      人工审批 · AI 零直发权限
+    </text>
+
+    <!-- Mode A Box -->
+    <rect
+      x="38"
+      y="656"
+      width="274"
+      height="66"
+      rx="8"
+      class="fill-[var(--surface)] stroke-[var(--border)]"
+      stroke-width="1"
+    />
+    <text x="50" y="676" font-size="11.5" font-weight="600" class="fill-[var(--text)]">
+      模式 A · 直接基于已绿 main commit
+    </text>
+    <text x="50" y="694" font-size="11" class="fill-[var(--text-secondary)]">
+      不重跑全量测试 → 直接打包发布
+    </text>
+    <text x="50" y="710" font-size="11" class="fill-[var(--text-muted)]">
+      + 线上只读健康检查
+    </text>
+
+    <!-- Mode B Box -->
+    <rect
+      x="328"
+      y="656"
+      width="274"
+      height="66"
+      rx="8"
+      class="fill-[var(--surface)] stroke-[var(--border)]"
+      stroke-width="1"
+    />
+    <text x="340" y="676" font-size="11.5" font-weight="600" class="fill-[var(--text)]">
+      模式 B · 含额外提交 / 独立发布分支
+    </text>
+    <text x="340" y="694" font-size="11" class="fill-[var(--text-secondary)]">
+      Tag 上重跑全量 CI 门禁
+    </text>
+    <text x="340" y="710" font-size="11" class="fill-[var(--text-muted)]">
+      全绿后再触发正式发布
+    </text>
+
+    <!-- Card 07 (Independent Nightly Cron) -->
+    <rect
+      x="26"
+      y="752"
+      width="588"
+      height="88"
+      rx="10"
+      class="fill-[var(--bg)] stroke-[var(--border-strong)]"
+      stroke-width="1"
+      stroke-dasharray="4 3"
+    />
+    <rect x="38" y="764" width="24" height="18" rx="5" class="fill-[var(--surface-hover)]" />
+    <text
+      x="50"
+      y="777"
+      text-anchor="middle"
+      font-size="10.5"
+      font-weight="600"
+      class="fill-[var(--text-secondary)]"
+    >
+      07
+    </text>
+    <text x="70" y="777" font-size="13" font-weight="600" class="fill-[var(--text)]">
+      夜间定时巡检（Cron · 可选定制）
+    </text>
+    <rect x="466" y="763" width="136" height="20" rx="10" class="fill-[var(--surface-hover)]" />
+    <text x="534" y="776.5" text-anchor="middle" font-size="10.5" class="fill-[var(--text-muted)]">
+      独立触发 · 不卡白天开发
+    </text>
+    <text x="38" y="804" font-size="11.5" class="fill-[var(--text-secondary)]">
+      依赖安全与签名审计 · 重型/跨平台 E2E · 真实下游联调
+    </text>
+    <text x="38" y="823" font-size="11.5" class="fill-[var(--text-muted)]">
+      性能与内存回归 · Flaky 观察池多轮重跑 · 基于最新绿灯 commit 构夜间包
+    </text>
+  </svg>
+</figure>

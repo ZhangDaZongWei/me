@@ -320,6 +320,22 @@
   margin-bottom: 1.5em;
 }
 
+.prose-editorial .mermaid-diagram {
+  margin: 1.75em 0;
+  padding: 1.25rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  overflow-x: auto;
+  display: flex;
+  justify-content: center;
+}
+
+.prose-editorial .mermaid-diagram svg {
+  max-width: 100%;
+  height: auto;
+}
+
 @keyframes subtle-fade-up {
   from {
     opacity: 0;
