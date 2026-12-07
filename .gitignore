@@ -19,3 +19,6 @@ pnpm-debug.log*
 
 # macOS
 .DS_Store
+
+# private raw notes & source materials (local only, never committed)
+notes/
