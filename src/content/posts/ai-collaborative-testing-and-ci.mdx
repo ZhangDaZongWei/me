@@ -123,7 +123,7 @@ import AiCiPipelineDiagram from '@/components/diagrams/AiCiPipelineDiagram.astro
 
 ### 1. 性质测试（Property-based Testing）：专治漏边界
 
-不再只手写几个固定样例，而是声明对任意合法输入都必须成立的**不变量（Property）**，由框架（JS/TS 的 `fast-check`、Python 的 `Hypothesis`、Rust 的 `proptest`）自动生成上千组极端输入（空串、极值、特殊字符、重复元素等）持续冲击函数；一旦失败，框架会自动裁剪出**最小复现用例（Shrinking）**喂回给 AI 快速修复。
+不再只手写几个固定样例，而是声明对任意合法输入都必须成立的**不变量（Property）**，由框架（JS/TS 的 `fast-check`、Python 的 `Hypothesis`、Rust 的 `proptest`）自动生成上千组极端输入（空串、极值、特殊字符、重复元素等）持续冲击函数；一旦失败，框架会自动裁剪出<strong>最小复现用例（Shrinking）</strong>喂回给 AI 快速修复。
 
 ```ts
 import fc from 'fast-check';
