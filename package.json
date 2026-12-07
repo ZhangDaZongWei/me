@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "check:posts": "node scripts/check-posts.mjs",
+    "build": "astro check && astro build && pnpm check:posts",
     "preview": "astro preview",
     "astro": "astro"
   },
